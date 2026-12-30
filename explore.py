@@ -1,0 +1,41 @@
+import duckdb
+
+con = duckdb.connect("data/imsa.duckdb", read_only=True)
+
+# Total number of laps
+con.sql("SELECT COUNT(*) FROM laps").show()
+
+# Laps per championship
+con.sql("""
+    SELECT series, COUNT(*) AS total
+    FROM laps
+    GROUP BY series
+    ORDER BY total DESC
+""").show(max_rows=100)
+
+# Laps per class
+con.sql("""
+    SELECT class, COUNT(*) AS total
+    FROM laps
+    GROUP BY class
+    ORDER BY total DESC
+""").show(max_rows=100)
+
+
+# Sessions per event
+con.sql("""
+    SELECT event, session, COUNT(*) AS total
+    FROM laps
+    WHERE series = 'imsa-2026' AND class = 'GTDPRO'
+    GROUP BY event, session
+    ORDER BY event, session
+""").show(max_rows=100)
+
+# Sessions per event
+con.sql("""
+    SELECT event, session, COUNT(*) AS total
+    FROM laps
+    WHERE series = 'wec-2025' AND class = 'LMGT3'
+    GROUP BY event, session
+    ORDER BY event, session
+""").show(max_rows=100)
