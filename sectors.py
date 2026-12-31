@@ -5,9 +5,6 @@ import argparse
 def show_sectors(con, driver1, driver2):
     """compares two drivers by sector"""
 
-    con = duckdb.connect("data/imsa.duckdb", read_only=True)
-
-    # Average sector times for two drivers
     rows = con.sql(
         """
         WITH green_laps AS (
@@ -31,19 +28,20 @@ def show_sectors(con, driver1, driver2):
         WHERE lap_time <= driver_best * 1.07
         GROUP BY driver_name
     """,
-        params=[args.driver1, args.driver2],
+        params=[driver1, driver2],
     ).fetchall()
 
     times = {row[0]: row[1:] for row in rows}
 
-    for driver in (args.driver1, args.driver2):
+    for driver in (driver1, driver2):
         if driver not in times:
-            raise SystemExit(f"Driver not found: {driver}")
+            print(f"Driver not found: {driver}")
+            return
 
-    print(f"{'Sector':<8} {args.driver1:>22} {args.driver2:>22} {'Diff':>8}")
+    print(f"{'Sector':<8} {driver1:>22} {driver2:>22} {'Diff':>8}")
     for i in range(3):
-        time1 = times[args.driver1][i]
-        time2 = times[args.driver2][i]
+        time1 = times[driver1][i]
+        time2 = times[driver2][i]
         diff = time1 - time2
         print(f"{i + 1:<8} {time1:>22.3f} {time2:>22.3f} {diff:>+8.3f}")
 
