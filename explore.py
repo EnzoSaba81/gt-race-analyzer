@@ -39,3 +39,14 @@ con.sql("""
     GROUP BY event, session
     ORDER BY event, session
 """).show(max_rows=100)
+
+# Laps per flag for one driver
+con.sql("""
+    SELECT flags, COUNT(*) AS total
+    FROM laps
+    WHERE series = 'wec-2025'
+    AND event = 'Interlagos'
+    AND session = 'race'
+    AND driver_name = 'Dudu Barrichello'
+    GROUP BY flags
+    """).show(max_rows=100)
