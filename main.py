@@ -17,11 +17,12 @@ GT Race Analyzer - Interlagos 2025 (LMGT3)
 def main():
     """shows the menu and runs the chosen option"""
     con = duckdb.connect("data/imsa.duckdb", read_only=True)
+    race = {"series": "wec-2025", "event": "Interlagos", "car_class": "LMGT3"}  # nueva
     while True:
         print(MENU)
         option = input("Option: ")
         if option == "1":
-            show_pit_stops(con)
+            show_pit_stops(con, race)
         elif option == "2":
             show_tire_wear(con)
         elif option == "3":
@@ -29,7 +30,7 @@ def main():
         elif option == "4":
             driver1 = input("First driver:")
             driver2 = input("Second driver:")
-            show_sectors(con,driver1,driver2)
+            show_sectors(con, driver1, driver2)
         elif option == "0":
             break
         else:
