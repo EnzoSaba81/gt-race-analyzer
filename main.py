@@ -1,10 +1,12 @@
 import duckdb
-
 from pits import show_pit_stops
+from tires import show_tire_wear
+
 
 MENU = """
 GT Race Analyzer - Interlagos 2025 (LMGT3)
 1. Pit stops and penalties
+2. Tire wear
 0. Exit
 """
 
@@ -17,6 +19,8 @@ def main():
         option = input("Option: ")
         if option == "1":
             show_pit_stops(con)
+        elif option == "2":
+            show_tire_wear(con)
         elif option == "0":
             break
         else:
