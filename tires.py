@@ -7,18 +7,25 @@ def show_tire_wear(con, race):
 
     rows = con.sql(
         """
-        WITH green_laps AS (
+               WITH race_laps AS (
             SELECT
-                est_tire_age,
-                lap_time,
-                MIN(lap_time) OVER (PARTITION BY driver_name) AS driver_best
+                *,
+                LEAD(pit_time) OVER (PARTITION BY car ORDER BY lap) AS next_pit_time
             FROM laps
             WHERE series = $series
               AND event = $event
               AND session = 'race'
               AND class = $car_class
-              AND flags = 'GF'
+        ),
+        green_laps AS (
+            SELECT
+                est_tire_age,
+                lap_time,
+                MIN(lap_time) OVER (PARTITION BY driver_name) AS driver_best
+            FROM race_laps
+            WHERE flags = 'GF'
               AND pit_time IS NULL
+              AND next_pit_time IS NULL
         )
         SELECT
             est_tire_age,
