@@ -4,7 +4,7 @@ from utils import format_lap_time
 
 def show_race_pace(con: duckdb.DuckDBPyConnection):
 
-# Race pace: green flag laps, no pit stops, within 107% of the driver's best
+    # Race pace: green flag laps, no pit stops, within 107% of the driver's best
     rows = con.sql("""
         WITH green_laps AS (
             SELECT
@@ -37,6 +37,8 @@ def show_race_pace(con: duckdb.DuckDBPyConnection):
         print(
             f"{name:<25} #{car:<4} {laps:>4} {format_lap_time(best_lap):>9} {format_lap_time(avg_lap):>9}"
         )
+
+
 if __name__ == "__main__":
     con = duckdb.connect("data/imsa.duckdb", read_only=True)
     show_race_pace(con)
