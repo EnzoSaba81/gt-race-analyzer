@@ -30,7 +30,7 @@ def main():
         elif option == "4":
             driver1 = input("First driver:")
             driver2 = input("Second driver:")
-            show_sectors(con, driver1, driver2)
+            show_sectors(con, race, driver1, driver2)
         elif option == "0":
             break
         else:

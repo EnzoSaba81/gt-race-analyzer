@@ -3,30 +3,30 @@ import argparse
 import duckdb
 
 
-def find_driver(con, text):
+def find_driver(con, race, text):
     """returns the driver name that matches the text, or None"""
     rows = con.sql(
         """
         SELECT DISTINCT driver_name
         FROM laps
-        WHERE series = 'wec-2025'
-          AND event = 'Interlagos'
+        WHERE series = $series
+          AND event = $event
           AND session = 'race'
-          AND class = 'LMGT3'
-          AND driver_name ILIKE ?
+          AND class = $car_class
+          AND driver_name ILIKE $name
     """,
-        params=[f"%{text.strip()}%"],
+        params={**race, "name": f"%{text.strip()}%"},
     ).fetchall()
     if len(rows) != 1:
         return None
     return rows[0][0]
 
 
-def show_sectors(con, driver1, driver2):
+def show_sectors(con, race, driver1, driver2):
     """compares two drivers by sector"""
     # Turn what the user typed into the full driver names
-    driver1 = find_driver(con, driver1)
-    driver2 = find_driver(con, driver2)
+    driver1 = find_driver(con, race, driver1)
+    driver2 = find_driver(con, race, driver2)
     if driver1 is None or driver2 is None:
         print("Driver not found, or more than one match")
         return
@@ -39,12 +39,13 @@ def show_sectors(con, driver1, driver2):
                 *,
                 MIN(lap_time) OVER (PARTITION BY driver_name) AS driver_best
             FROM laps
-            WHERE series = 'wec-2025'
-              AND event = 'Interlagos'
+            WHERE series = $series
+              AND event = $event
               AND session = 'race'
+              AND class = $car_class
               AND flags = 'GF'
               AND pit_time IS NULL
-              AND driver_name IN (?, ?)
+              AND driver_name IN ($driver1, $driver2)
         )
         SELECT
             driver_name,
@@ -55,7 +56,7 @@ def show_sectors(con, driver1, driver2):
         WHERE lap_time <= driver_best * 1.07
         GROUP BY driver_name
     """,
-        params=[driver1, driver2],
+        params={**race, "driver1": driver1, "driver2": driver2},
     ).fetchall()
 
     times = {row[0]: row[1:] for row in rows}
@@ -79,4 +80,5 @@ if __name__ == "__main__":
     parser.add_argument("--driver2", default="Jose Maria Lopez", help="second driver")
     args = parser.parse_args()
     con = duckdb.connect("data/imsa.duckdb", read_only=True)
-    show_sectors(con, args.driver1, args.driver2)
+    race = {"series": "wec-2025", "event": "Interlagos", "car_class": "LMGT3"}
+    show_sectors(con, race, args.driver1, args.driver2)
