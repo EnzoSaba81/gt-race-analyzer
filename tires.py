@@ -2,26 +2,36 @@ import duckdb
 from utils import format_lap_time
 
 
-def show_tire_wear(con):
+def show_tire_wear(con, race):
     """shows the average lap time by estimated tire age"""
 
-    rows = con.sql("""
+    rows = con.sql(
+        """
+        WITH green_laps AS (
+            SELECT
+                est_tire_age,
+                lap_time,
+                MIN(lap_time) OVER (PARTITION BY driver_name) AS driver_best
+            FROM laps
+            WHERE series = $series
+              AND event = $event
+              AND session = 'race'
+              AND class = $car_class
+              AND flags = 'GF'
+              AND pit_time IS NULL
+        )
         SELECT
             est_tire_age,
             COUNT(*) AS laps,
             ROUND(AVG(lap_time), 3) AS avg_lap
-        FROM laps
-        WHERE series = 'wec-2025'
-        AND event = 'Interlagos'
-        AND session = 'race'
-        AND class = 'LMGT3'
-        AND flags = 'GF'
-        AND pit_time IS NULL
-        AND lap_time < 101
+        FROM green_laps
+        WHERE lap_time <= driver_best * 1.07
         GROUP BY est_tire_age
         HAVING COUNT(*) >= 20
         ORDER BY est_tire_age
-    """).fetchall()
+    """,
+        params=race,
+    ).fetchall()
 
     if not rows:
         print("Not enough laps to analyze tire wear")
@@ -36,4 +46,5 @@ def show_tire_wear(con):
 
 if __name__ == "__main__":
     con = duckdb.connect("data/imsa.duckdb", read_only=True)
-    show_tire_wear(con)
+    race = {"series": "wec-2025", "event": "Interlagos", "car_class": "LMGT3"}
+    show_tire_wear(con, race)
