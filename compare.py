@@ -40,4 +40,6 @@ rows = con.sql("""
 
 print(f"{'Driver':<25} {'Car':<5} {'Laps':>4} {'Best lap':>9} {'Avg lap':>9}")
 for name, car, laps, best_lap, avg_lap in rows:
-    print(f"{name:<25} #{car:<4} {laps:>4} {format_lap_time(best_lap):>9} {format_lap_time(avg_lap):>9}")
+    print(
+        f"{name:<25} #{car:<4} {laps:>4} {format_lap_time(best_lap):>9} {format_lap_time(avg_lap):>9}"
+    )
