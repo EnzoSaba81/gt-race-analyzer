@@ -1,10 +1,37 @@
-import duckdb
 import argparse
+
+import duckdb
+
+
+def find_driver(con, text):
+    """returns the driver name that matches the text, or None"""
+    rows = con.sql(
+        """
+        SELECT DISTINCT driver_name
+        FROM laps
+        WHERE series = 'wec-2025'
+          AND event = 'Interlagos'
+          AND session = 'race'
+          AND class = 'LMGT3'
+          AND driver_name ILIKE ?
+    """,
+        params=[f"%{text.strip()}%"],
+    ).fetchall()
+    if len(rows) != 1:
+        return None
+    return rows[0][0]
 
 
 def show_sectors(con, driver1, driver2):
     """compares two drivers by sector"""
+    # Turn what the user typed into the full driver names
+    driver1 = find_driver(con, driver1)
+    driver2 = find_driver(con, driver2)
+    if driver1 is None or driver2 is None:
+        print("Driver not found, or more than one match")
+        return
 
+    # Average sector times for two drivers
     rows = con.sql(
         """
         WITH green_laps AS (
@@ -13,13 +40,13 @@ def show_sectors(con, driver1, driver2):
                 MIN(lap_time) OVER (PARTITION BY driver_name) AS driver_best
             FROM laps
             WHERE series = 'wec-2025'
-                AND event = 'Interlagos'
-                AND session = 'race'
-                AND flags = 'GF'
-                AND pit_time IS NULL
-                AND driver_name IN (?, ?)
-                )
-         SELECT
+              AND event = 'Interlagos'
+              AND session = 'race'
+              AND flags = 'GF'
+              AND pit_time IS NULL
+              AND driver_name IN (?, ?)
+        )
+        SELECT
             driver_name,
             ROUND(AVG(lap_time_s1), 3) AS sector_1,
             ROUND(AVG(lap_time_s2), 3) AS sector_2,
@@ -35,7 +62,7 @@ def show_sectors(con, driver1, driver2):
 
     for driver in (driver1, driver2):
         if driver not in times:
-            print(f"Driver not found: {driver}")
+            print(f"No clean laps for: {driver}")
             return
 
     print(f"{'Sector':<8} {driver1:>22} {driver2:>22} {'Diff':>8}")

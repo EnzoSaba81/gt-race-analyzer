@@ -2,12 +2,14 @@ import duckdb
 from pits import show_pit_stops
 from tires import show_tire_wear
 from compare import show_race_pace
+from sectors import show_sectors
 
 MENU = """
 GT Race Analyzer - Interlagos 2025 (LMGT3)
 1. Pit stops and penalties
 2. Tire wear
 3. Race pace
+4. Compare two drivers by sector
 0. Exit
 """
 
@@ -24,6 +26,10 @@ def main():
             show_tire_wear(con)
         elif option == "3":
             show_race_pace(con)
+        elif option == "4":
+            driver1 = input("First driver:")
+            driver2 = input("Second driver:")
+            show_sectors(con,driver1,driver2)
         elif option == "0":
             break
         else:
