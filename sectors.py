@@ -8,7 +8,7 @@ args = parser.parse_args()
 con = duckdb.connect("data/imsa.duckdb", read_only=True)
 
 # Average sector times for two drivers
-con.sql(
+rows = con.sql(
     """
     WITH green_laps AS (
         SELECT
@@ -32,4 +32,17 @@ con.sql(
     GROUP BY driver_name
 """,
     params=[args.driver1, args.driver2],
-).show()
+).fetchall()
+
+times = {row[0]: row[1:] for row in rows}
+
+for driver in (args.driver1, args.driver2):
+    if driver not in times:
+        raise SystemExit(f"Driver not found: {driver}")
+
+print(f"{'Sector':<8} {args.driver1:>22} {args.driver2:>22} {'Diff':>8}")
+for i in range(3):
+    time1 = times[args.driver1][i]
+    time2 = times[args.driver2][i]
+    diff = time1 - time2
+    print(f"{i + 1:<8} {time1:>22.3f} {time2:>22.3f} {diff:>+8.3f}")
