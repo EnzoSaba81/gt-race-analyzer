@@ -2,10 +2,11 @@ import duckdb
 from utils import format_lap_time
 
 
-def show_race_pace(con: duckdb.DuckDBPyConnection):
+def show_race_pace(con: duckdb.DuckDBPyConnection, race):
 
     # Race pace: green flag laps, no pit stops, within 107% of the driver's best
-    rows = con.sql("""
+    rows = con.sql(
+        """
         WITH green_laps AS (
             SELECT
                 driver_name,
@@ -13,10 +14,10 @@ def show_race_pace(con: duckdb.DuckDBPyConnection):
                 lap_time,
                 MIN(lap_time) OVER (PARTITION BY driver_name) AS driver_best
             FROM laps
-            WHERE series = 'wec-2025'
-            AND event = 'Interlagos'
+            WHERE series = $series
+            AND event = $event
             AND session = 'race'
-            AND class = 'LMGT3'
+            AND class = $car_class
             AND flags = 'GF'
             AND pit_time IS NULL
         )
@@ -30,7 +31,9 @@ def show_race_pace(con: duckdb.DuckDBPyConnection):
         WHERE lap_time <= driver_best * 1.07
         GROUP BY driver_name, car
         ORDER BY best_lap
-    """).fetchall()
+        """,
+        params=race,
+    ).fetchall()
 
     print(f"{'Driver':<25} {'Car':<5} {'Laps':>4} {'Best lap':>9} {'Avg lap':>9}")
     for name, car, laps, best_lap, avg_lap in rows:
@@ -41,4 +44,5 @@ def show_race_pace(con: duckdb.DuckDBPyConnection):
 
 if __name__ == "__main__":
     con = duckdb.connect("data/imsa.duckdb", read_only=True)
-    show_race_pace(con)
+    race = {"series": "wec-2025", "event": "Interlagos", "car_class": "LMGT3"}
+    show_race_pace(con, race)
