@@ -23,6 +23,10 @@ def show_tire_wear(con):
         ORDER BY est_tire_age
     """).fetchall()
 
+    if not rows:
+        print("Not enough laps to analyze tire wear")
+        return
+
     new_tire = rows[0][2]
     print(f"{'Tire age':>8} {'Laps':>5} {'Avg lap':>9} {'Diff':>7}")
     for age, laps, avg_lap in rows:
