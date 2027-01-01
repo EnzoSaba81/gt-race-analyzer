@@ -50,3 +50,7 @@ con.sql("""
     AND driver_name = 'Dudu Barrichello'
     GROUP BY flags
     """).show(max_rows=100)
+
+# What does event_results contain?
+con.sql("DESCRIBE event_results").show(max_rows=100)
+con.sql("SELECT * FROM event_results LIMIT 5").show()
