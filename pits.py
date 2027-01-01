@@ -5,6 +5,22 @@ from utils import format_lap_time
 
 def show_pit_stops(con, race):
     """shows pit stops and possible drive-through penalties"""
+    # The fastest pass through the pit lane sets the limit for each circuit
+    fastest = con.sql(
+        """
+        SELECT MIN(pit_time)
+        FROM laps
+        WHERE series = $series
+          AND event = $event
+          AND session = 'race'
+          AND class = $car_class
+    """,
+        params=race,
+    ).fetchall()[0][0]
+    if fastest is None:
+        print("No pit stops in this race")
+        return
+    pit_limit = float(fastest) * 1.15
     # Pit stops per car
     rows = con.sql(
         """
@@ -19,11 +35,11 @@ def show_pit_stops(con, race):
           AND event = $event
           AND session = 'race'
           AND class = $car_class
-          AND pit_time >= 30
+          AND pit_time >= $pit_limit 
         GROUP BY car
         ORDER BY total_pit_time
     """,
-        params=race,
+        params={**race, "pit_limit": pit_limit},
     ).fetchall()
 
     print(f"{'Car':<5} {'Stops':>5} {'Shortest':>10} {'Average':>10} {'Total':>10}")
@@ -41,10 +57,10 @@ def show_pit_stops(con, race):
           AND event = $event
           AND session = 'race'
           AND class = $car_class
-          AND pit_time < 30
+          AND pit_time < $pit_limit
         ORDER BY car
         """,
-        params=race,
+        params={**race, "pit_limit": pit_limit},
     ).show(max_rows=30)
 
 
