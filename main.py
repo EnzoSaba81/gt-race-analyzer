@@ -24,9 +24,9 @@ def main():
         if option == "1":
             show_pit_stops(con, race)
         elif option == "2":
-            show_tire_wear(con)
+            show_tire_wear(con,race)
         elif option == "3":
-            show_race_pace(con)
+            show_race_pace(con,race)
         elif option == "4":
             driver1 = input("First driver:")
             driver2 = input("Second driver:")
