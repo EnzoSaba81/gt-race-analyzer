@@ -5,6 +5,7 @@ from pits import show_pit_stops
 from races import choose_race
 from sectors import show_sectors
 from tires import show_tire_wear
+from results import show_results
 
 MENU = """
 1. Pit stops and penalties
@@ -12,6 +13,7 @@ MENU = """
 3. Race pace
 4. Compare two drivers by sector
 5. Change race
+6. Race results
 0. Exit
 """
 
@@ -38,6 +40,8 @@ def main():
             show_sectors(con, race, driver1, driver2)
         elif option == "5":
             race = choose_race(con)
+        elif option == "6":
+            show_results(con, race)
         elif option == "0":
             break
         else:
