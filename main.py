@@ -11,6 +11,7 @@ MENU = """
 2. Tire wear
 3. Race pace
 4. Compare two drivers by sector
+5. Change race
 0. Exit
 """
 
@@ -35,6 +36,8 @@ def main():
             driver1 = input("First driver: ")
             driver2 = input("Second driver: ")
             show_sectors(con, race, driver1, driver2)
+        elif option == "5":
+            race = choose_race(con)
         elif option == "0":
             break
         else:
